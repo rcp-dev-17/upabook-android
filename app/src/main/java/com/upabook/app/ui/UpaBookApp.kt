@@ -177,6 +177,8 @@ private fun StageFiveScreen(state: AppUiState, padding: PaddingValues, viewModel
         item { Button(onClick = { viewModel.recordExpense(propertyId, expenseDate, expenseDescription, expenseAmount) }) { Text("Record expense") } }
         item { Text("Reports") }
         item { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { Text("${state.properties.size} properties"); Text("${state.tenants.size} tenants") } } }
+        item { Text("Plan") }
+        item { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { Text(state.plan?.planId?.uppercase() ?: "FREE"); Text("${state.plan?.unitLimit ?: 5} units") } } }
         item {
             Button(onClick = {
                 val text = "UpaBook report: ${state.properties.size} properties, ${state.tenants.size} tenants"

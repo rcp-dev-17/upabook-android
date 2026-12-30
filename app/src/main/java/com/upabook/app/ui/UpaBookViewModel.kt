@@ -6,6 +6,7 @@ import com.upabook.app.data.Property
 import com.upabook.app.data.Meter
 import com.upabook.app.data.Repository
 import com.upabook.app.data.Tenant
+import com.upabook.app.data.WorkspacePlan
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -17,6 +18,7 @@ data class AppUiState(
     val properties: List<Property> = emptyList(),
     val tenants: List<Tenant> = emptyList(),
     val meters: List<Meter> = emptyList(),
+    val plan: WorkspacePlan? = null,
     val error: String? = null,
 )
 
@@ -58,7 +60,8 @@ class UpaBookViewModel(private val repository: Repository = Repository()) : View
         try {
             val properties = repository.properties()
             val tenants = repository.tenants()
-            _state.update { it.copy(loading = false, properties = properties, tenants = tenants) }
+            val plan = repository.plan()
+            _state.update { it.copy(loading = false, properties = properties, tenants = tenants, plan = plan) }
         } catch (error: Throwable) {
             _state.update { it.copy(loading = false, error = error.message ?: "Could not load data") }
         }

@@ -106,4 +106,7 @@ class Repository {
             },
         )
     }
+
+    suspend fun plan(): WorkspacePlan =
+        client.postgrest["workspace_plan"].select().decodeSingle<WorkspacePlan>()
 }

@@ -26,3 +26,8 @@ recalculating balances on device.
 
 The native app now includes move-in and move-out entry, expense entry, shareable reports,
 and a daily Android reminder worker with notification permission handling.
+
+## Stage 7 status
+
+The app reads the shared workspace plan and unit limit from Supabase. Test plan changes are
+available on the web until real merchant credentials and payment webhooks are configured.

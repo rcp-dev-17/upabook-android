@@ -37,3 +37,10 @@ data class MeterReading(
     val reading: Double,
     val status: String,
 )
+
+@Serializable
+data class WorkspacePlan(
+    @SerialName("plan_id") val planId: String,
+    val status: String,
+    @SerialName("unit_limit") val unitLimit: Int,
+)
