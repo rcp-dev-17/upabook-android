@@ -15,3 +15,9 @@ Checks:
 - Java 21 and Android SDK API 36 installed.
 - Debug APK builds successfully.
 - Medium phone API 37 emulator boots and the app installs and launches without a crash.
+
+## Stage 5b status
+
+The native app now includes meter-round navigation, camera permission and preview, payment entry,
+and Android share intents. Meter and payment writes use the shared Supabase RPC/API rather than
+recalculating balances on device.

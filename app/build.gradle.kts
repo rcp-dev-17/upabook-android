@@ -51,4 +51,8 @@ dependencies {
     implementation("io.github.jan-tennert.supabase:compose-auth")
     implementation("io.ktor:ktor-client-cio:3.3.2")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("androidx.camera:camera-core:1.5.2")
+    implementation("androidx.camera:camera-camera2:1.5.2")
+    implementation("androidx.camera:camera-lifecycle:1.5.2")
+    implementation("androidx.camera:camera-view:1.5.2")
 }

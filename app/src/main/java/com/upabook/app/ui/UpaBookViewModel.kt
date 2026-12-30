@@ -3,6 +3,7 @@ package com.upabook.app.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.upabook.app.data.Property
+import com.upabook.app.data.Meter
 import com.upabook.app.data.Repository
 import com.upabook.app.data.Tenant
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +16,7 @@ data class AppUiState(
     val signedIn: Boolean = false,
     val properties: List<Property> = emptyList(),
     val tenants: List<Tenant> = emptyList(),
+    val meters: List<Meter> = emptyList(),
     val error: String? = null,
 )
 
@@ -61,4 +63,38 @@ class UpaBookViewModel(private val repository: Repository = Repository()) : View
             _state.update { it.copy(loading = false, error = error.message ?: "Could not load data") }
         }
     }
+
+        fun loadMeters(unitId: String) = viewModelScope.launch {
+            _state.update { it.copy(loading = true, error = null) }
+            try {
+                val meters = repository.meters(unitId)
+                _state.update { it.copy(loading = false, meters = meters) }
+            } catch (error: Throwable) {
+                _state.update { it.copy(loading = false, error = error.message ?: "Could not load meters") }
+            }
+        }
+
+        fun recordPayment(tenancyId: String, date: String, amount: String) = viewModelScope.launch {
+            val amountCentavos = (amount.toDoubleOrNull()?.times(100)?.toLong()) ?: 0L
+            if (tenancyId.isBlank() || amountCentavos <= 0L) {
+                _state.update { it.copy(error = "Enter a tenancy ID and amount") }
+                return@launch
+            }
+            try {
+                repository.recordPayment(tenancyId, date, amountCentavos, "cash")
+                _state.update { it.copy(error = "Payment recorded") }
+            } catch (error: Throwable) {
+                _state.update { it.copy(error = error.message ?: "Payment failed") }
+            }
+        }
+
+        fun loadMetersForProperty(propertyId: String) = viewModelScope.launch {
+            try {
+                val units = repository.units(propertyId)
+                val meters = units.firstOrNull()?.let { repository.meters(it.id) } ?: emptyList()
+                _state.update { it.copy(meters = meters) }
+            } catch (error: Throwable) {
+                _state.update { it.copy(error = error.message ?: "Could not load meters") }
+            }
+        }
 }
