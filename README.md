@@ -31,3 +31,9 @@ and a daily Android reminder worker with notification permission handling.
 
 The app reads the shared workspace plan and unit limit from Supabase. Test plan changes are
 available on the web until real merchant credentials and payment webhooks are configured.
+
+## Stage 8 status
+
+Android Studio, API 36/37 toolchains, a local upload keystore, and signed release AAB generation
+are prepared. Play Console account, closed testers, final screenshots, merchant credentials,
+production web domain, backups, and monitoring still require external account setup.
