@@ -97,4 +97,42 @@ class UpaBookViewModel(private val repository: Repository = Repository()) : View
                 _state.update { it.copy(error = error.message ?: "Could not load meters") }
             }
         }
+
+        fun startTenancy(unitId: String, tenantName: String, date: String, rent: String, dueDay: String) = viewModelScope.launch {
+            val rentCentavos = (rent.toDoubleOrNull()?.times(100)?.toLong()) ?: 0L
+            val due = dueDay.toIntOrNull() ?: 0
+            if (unitId.isBlank() || tenantName.isBlank() || rentCentavos <= 0L || due !in 1..31) {
+                _state.update { it.copy(error = "Enter unit ID, tenant, rent, and due day") }
+                return@launch
+            }
+            try {
+                repository.startTenancy(unitId, tenantName, date, rentCentavos, due)
+                refreshData()
+            } catch (error: Throwable) {
+                _state.update { it.copy(error = error.message ?: "Could not move tenant in") }
+            }
+        }
+
+        fun moveOut(tenancyId: String, date: String) = viewModelScope.launch {
+            try {
+                repository.moveOut(tenancyId, date)
+                refreshData()
+            } catch (error: Throwable) {
+                _state.update { it.copy(error = error.message ?: "Could not record move-out") }
+            }
+        }
+
+        fun recordExpense(propertyId: String, date: String, description: String, amount: String) = viewModelScope.launch {
+            val amountCentavos = (amount.toDoubleOrNull()?.times(100)?.toLong()) ?: 0L
+            if (propertyId.isBlank() || description.isBlank() || amountCentavos <= 0L) {
+                _state.update { it.copy(error = "Enter property, description, and amount") }
+                return@launch
+            }
+            try {
+                repository.recordExpense(propertyId, date, description, amountCentavos)
+                _state.update { it.copy(error = "Expense recorded") }
+            } catch (error: Throwable) {
+                _state.update { it.copy(error = error.message ?: "Could not record expense") }
+            }
+        }
 }

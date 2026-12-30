@@ -21,3 +21,8 @@ Checks:
 The native app now includes meter-round navigation, camera permission and preview, payment entry,
 and Android share intents. Meter and payment writes use the shared Supabase RPC/API rather than
 recalculating balances on device.
+
+## Stage 5c status
+
+The native app now includes move-in and move-out entry, expense entry, shareable reports,
+and a daily Android reminder worker with notification permission handling.

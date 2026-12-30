@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import android.os.Build
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,13 +70,15 @@ fun UpaBookApp(viewModel: UpaBookViewModel = viewModel()) {
                 NavigationBarItem(selected = selected == 1, onClick = { selected = 1 }, icon = {}, label = { Text("Meters") })
                 NavigationBarItem(selected = selected == 2, onClick = { selected = 2 }, icon = {}, label = { Text("Payments") })
                 NavigationBarItem(selected = selected == 3, onClick = { selected = 3 }, icon = {}, label = { Text("Tenants") })
+                NavigationBarItem(selected = selected == 4, onClick = { selected = 4 }, icon = {}, label = { Text("More") })
             }
         },
     ) { padding ->
         if (selected == 0) PropertiesScreen(state.properties, state.error, padding, onRefresh = { viewModel.refreshData() }, onProperty = { property -> viewModel.loadMetersForProperty(property.id) })
         else if (selected == 1) MeterRoundScreen(state.meters, padding)
         else if (selected == 2) PaymentScreen(padding) { tenancyId, date, amount -> viewModel.recordPayment(tenancyId, date, amount) }
-        else TenantsScreen(state.tenants, padding) { viewModel.signOut() }
+        else if (selected == 3) TenantsScreen(state.tenants, padding) { viewModel.signOut() }
+        else StageFiveScreen(state, padding, viewModel)
     }
 }
 
@@ -137,6 +140,60 @@ private fun CameraPreview(modifier: Modifier) {
             previewView
         },
     )
+}
+
+@Composable
+private fun StageFiveScreen(state: AppUiState, padding: PaddingValues, viewModel: UpaBookViewModel) {
+    val context = LocalContext.current
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    var unitId by remember { mutableStateOf("") }
+    var tenantName by remember { mutableStateOf("") }
+    var moveDate by remember { mutableStateOf("") }
+    var rent by remember { mutableStateOf("") }
+    var dueDay by remember { mutableStateOf("") }
+    var tenancyId by remember { mutableStateOf("") }
+    var moveOutDate by remember { mutableStateOf("") }
+    var propertyId by remember { mutableStateOf("") }
+    var expenseDescription by remember { mutableStateOf("") }
+    var expenseDate by remember { mutableStateOf("") }
+    var expenseAmount by remember { mutableStateOf("") }
+    LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { Text("Move in") }
+        item { OutlinedTextField(unitId, { unitId = it }, Modifier.fillMaxWidth(), label = { Text("Unit ID") }) }
+        item { OutlinedTextField(tenantName, { tenantName = it }, Modifier.fillMaxWidth(), label = { Text("Tenant name") }) }
+        item { OutlinedTextField(moveDate, { moveDate = it }, Modifier.fillMaxWidth(), label = { Text("Move-in date") }) }
+        item { OutlinedTextField(rent, { rent = it }, Modifier.fillMaxWidth(), label = { Text("Monthly rent (₱)") }) }
+        item { OutlinedTextField(dueDay, { dueDay = it }, Modifier.fillMaxWidth(), label = { Text("Rent due day") }) }
+        item { Button(onClick = { viewModel.startTenancy(unitId, tenantName, moveDate, rent, dueDay) }) { Text("Move tenant in") } }
+        item { Text("Move out") }
+        item { OutlinedTextField(tenancyId, { tenancyId = it }, Modifier.fillMaxWidth(), label = { Text("Tenancy ID") }) }
+        item { OutlinedTextField(moveOutDate, { moveOutDate = it }, Modifier.fillMaxWidth(), label = { Text("Move-out date") }) }
+        item { Button(onClick = { viewModel.moveOut(tenancyId, moveOutDate) }) { Text("Record move-out") } }
+        item { Text("Expense") }
+        item { OutlinedTextField(propertyId, { propertyId = it }, Modifier.fillMaxWidth(), label = { Text("Property ID") }) }
+        item { OutlinedTextField(expenseDescription, { expenseDescription = it }, Modifier.fillMaxWidth(), label = { Text("Description") }) }
+        item { OutlinedTextField(expenseDate, { expenseDate = it }, Modifier.fillMaxWidth(), label = { Text("Expense date") }) }
+        item { OutlinedTextField(expenseAmount, { expenseAmount = it }, Modifier.fillMaxWidth(), label = { Text("Amount (₱)") }) }
+        item { Button(onClick = { viewModel.recordExpense(propertyId, expenseDate, expenseDescription, expenseAmount) }) { Text("Record expense") } }
+        item { Text("Reports") }
+        item { Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp)) { Text("${state.properties.size} properties"); Text("${state.tenants.size} tenants") } } }
+        item {
+            Button(onClick = {
+                val text = "UpaBook report: ${state.properties.size} properties, ${state.tenants.size} tenants"
+                val share = Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text)
+                }, "Share report")
+                context.startActivity(share)
+            }) { Text("Share report") }
+        }
+        item {
+            Button(onClick = {
+                if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }) { Text("Enable reminders") }
+        }
+        if (state.error != null) item { Text(state.error) }
+    }
 }
 
 @Composable

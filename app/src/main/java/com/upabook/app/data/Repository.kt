@@ -60,4 +60,50 @@ class Repository {
             },
         )
     }
+
+    suspend fun startTenancy(
+        unitId: String,
+        tenantName: String,
+        startDate: String,
+        monthlyRentCentavos: Long,
+        dueDay: Int,
+    ) {
+        client.postgrest.rpc(
+            function = "start_tenancy",
+            parameters = buildJsonObject {
+                put("p_unit_id", unitId)
+                put("p_tenant_name", tenantName)
+                put("p_start_date", startDate)
+                put("p_monthly_rent_centavos", monthlyRentCentavos)
+                put("p_due_day", dueDay)
+            },
+        )
+    }
+
+    suspend fun moveOut(tenancyId: String, endDate: String) {
+        client.postgrest["tenancies"].update(
+            value = buildJsonObject { put("end_date", endDate) },
+        ) {
+            filter { eq("id", tenancyId) }
+        }
+    }
+
+    suspend fun recordExpense(
+        propertyId: String,
+        date: String,
+        description: String,
+        amountCentavos: Long,
+    ) {
+        client.postgrest.rpc(
+            function = "record_expense",
+            parameters = buildJsonObject {
+                put("p_property_id", propertyId)
+                put("p_expense_date", date)
+                put("p_category", "other")
+                put("p_description", description)
+                put("p_amount_centavos", amountCentavos)
+                put("p_request_id", java.util.UUID.randomUUID().toString())
+            },
+        )
+    }
 }
